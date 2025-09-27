@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media - Posts</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconos de Heroicons -->
+    <script src="https://unpkg.com/heroicons@2.0.18/24/outline/index.js" type="module"></script>
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#1E40AF',
+                        accent: '#F59E0B'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-gradient-to-r from-blue-600 to-purple-600 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-share-alt text-white text-2xl mr-3"></i>
+                    <span class="text-white text-xl font-bold">Social Media</span>
+                </div>
+                <button onclick="openCreateModal()"
+                    class="bg-white text-blue-600 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition duration-200 flex items-center">
+                    <i class="fas fa-plus mr-2"></i>
+                    Crear Post
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Posts de Social Media</h1>
+            <p class="text-gray-600">Comparte tus ideas con la comunidad</p>
+        </div>
+
+        <!-- Lista de posts -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <% if (posts && posts.length> 0) { %>
+                <% posts.forEach(function(post) { %>
+                    <div
+                        class="bg-white rounded-xl shadow-md hover:shadow-xl transition-shadow duration-300 overflow-hidden">
+                        <% if (post.imageUrl) { %>
+                            <div class="h-48 overflow-hidden">
+                                <img src="<%= post.imageUrl %>" alt="Imagen del post"
+                                    class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                            </div>
+                            <% } %>
+                                <div class="p-6">
+                                    <h3 class="text-xl font-bold text-gray-800 mb-3 line-clamp-2">
+                                        <%= post.title %>
+                                    </h3>
+                                    <p class="text-gray-600 mb-4 line-clamp-3">
+                                        <%= post.content %>
+                                    </p>
+
+                                    <% if (post.hashtags && post.hashtags.length> 0) { %>
+                                        <div class="flex flex-wrap gap-2 mb-4">
+                                            <% post.hashtags.forEach(function(hashtag) { %>
+                                                <span
+                                                    class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1 rounded-full">#
+                                                    <%= hashtag %></span>
+                                                <% }); %>
+                                        </div>
+                                        <% } %>
+
+                                            <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                                                <div class="flex items-center">
+                                                    <i class="fas fa-user-circle text-lg mr-2"></i>
+                                                    <span>
+                                                        <% if (post.user && post.user.name) { %>
+                                                            <%= post.user.name %>
+                                                                <%= post.user.lastName || '' %>
+                                                                    <% } else { %>
+                                                                        Anónimo
+                                                                        <% } %>
+                                                    </span>
+                                                </div>
+                                                <% if (post.createdAt) { %>
+                                                    <div class="flex items-center">
+                                                        <i class="fas fa-clock mr-1"></i>
+                                                        <%= new Date(post.createdAt).toLocaleDateString() %>
+                                                    </div>
+                                                    <% } %>
+                                            </div>
+
+                                            <div class="flex justify-end space-x-2">
+                                                <button onclick="openEditModal('<%= post._id %>')"
+                                                    class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-lg transition duration-200 flex items-center"
+                                                    data-post-id="<%= post._id %>" data-title="<%= post.title %>"
+                                                    data-content="<%= post.content %>"
+                                                    data-hashtags="<%= post.hashtags ? post.hashtags.join(', ') : '' %>"
+                                                    data-image-url="<%= post.imageUrl || '' %>"
+                                                    data-user-id="<%= post.user ? post.user._id : '' %>">
+                                                    <i class="fas fa-edit mr-1"></i>
+                                                    Editar
+                                                </button>
+                                                <form style="display: inline;"
+                                                    action="/posts/<%= post._id %>?_method=DELETE" method="POST"
+                                                    onsubmit="return confirm('¿Estás seguro de eliminar este post?')">
+                                                    <button type="submit"
+                                                        class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg transition duration-200 flex items-center">
+                                                        <i class="fas fa-trash mr-1"></i>
+                                                        Eliminar
+                                                    </button>
+                                                </form>
+                                            </div>
+                                </div>
+                    </div>
+                    <% }); %>
+                        <% } else { %>
+                            <div class="col-span-full">
+                                <div class="bg-white rounded-xl shadow-md p-8 text-center">
+                                    <div class="text-gray-400 text-6xl mb-4">
+                                        <i class="fas fa-inbox"></i>
+                                    </div>
+                                    <h3 class="text-xl font-semibold text-gray-700 mb-2">No hay posts disponibles</h3>
+                                    <p class="text-gray-500 mb-4">¡Sé el primero en compartir algo increíble!</p>
+                                    <button onclick="openCreateModal()"
+                                        class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg transition duration-200">
+                                        Crear Primer Post
+                                    </button>
+                                </div>
+                            </div>
+                            <% } %>
+        </div>
+    </div>
+
+    <!-- Modal para Crear Post -->
+    <div id="createModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">Crear Nuevo Post</h2>
+                <button onclick="closeCreateModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <form action="/posts" method="POST" class="space-y-4">
+                <div>
+                    <label for="create-title" class="block text-sm font-medium text-gray-700 mb-2">Título</label>
+                    <input type="text" name="title" id="create-title" required minlength="5" maxlength="30"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+
+                <div>
+                    <label for="create-content" class="block text-sm font-medium text-gray-700 mb-2">Contenido</label>
+                    <textarea name="content" id="create-content" required minlength="10" rows="4"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical"></textarea>
+                </div>
+
+                <div>
+                    <label for="create-author" class="block text-sm font-medium text-gray-700 mb-2">Autor</label>
+                    <select name="userId" id="create-author"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Anónimo</option>
+                        <% if (users && users.length> 0) { %>
+                            <% users.forEach(function(user) { %>
+                                <option value="<%= user._id %>">
+                                    <%= user.name %>
+                                        <%= user.lastName || '' %>
+                                </option>
+                                <% }); %>
+                                    <% } %>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="create-hashtags" class="block text-sm font-medium text-gray-700 mb-2">Hashtags</label>
+                    <input type="text" name="hashtags" id="create-hashtags" placeholder="ejemplo, social, media"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <p class="text-xs text-gray-500 mt-1">Separa los hashtags con comas</p>
+                </div>
+
+                <div>
+                    <label for="create-imageUrl" class="block text-sm font-medium text-gray-700 mb-2">URL de la
+                        Imagen</label>
+                    <input type="url" name="imageUrl" id="create-imageUrl" placeholder="https://ejemplo.com/imagen.jpg"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeCreateModal()"
+                        class="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition duration-200">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                        class="px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition duration-200 flex items-center">
+                        <i class="fas fa-plus mr-2"></i>
+                        Crear Post
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para Editar Post -->
+    <div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">Editar Post</h2>
+                <button onclick="closeEditModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <form id="editForm" method="POST" class="space-y-4">
+                <input type="hidden" name="_method" value="PUT">
+
+                <div>
+                    <label for="edit-title" class="block text-sm font-medium text-gray-700 mb-2">Título</label>
+                    <input type="text" name="title" id="edit-title" required minlength="5" maxlength="30"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+
+                <div>
+                    <label for="edit-content" class="block text-sm font-medium text-gray-700 mb-2">Contenido</label>
+                    <textarea name="content" id="edit-content" required minlength="10" rows="4"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical"></textarea>
+                </div>
+
+                <div>
+                    <label for="edit-author" class="block text-sm font-medium text-gray-700 mb-2">Autor</label>
+                    <select name="userId" id="edit-author"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Anónimo</option>
+                        <% if (users && users.length> 0) { %>
+                            <% users.forEach(function(user) { %>
+                                <option value="<%= user._id %>">
+                                    <%= user.name %>
+                                        <%= user.lastName || '' %>
+                                </option>
+                                <% }); %>
+                                    <% } %>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="edit-hashtags" class="block text-sm font-medium text-gray-700 mb-2">Hashtags</label>
+                    <input type="text" name="hashtags" id="edit-hashtags" placeholder="ejemplo, social, media"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <p class="text-xs text-gray-500 mt-1">Separa los hashtags con comas</p>
+                </div>
+
+                <div>
+                    <label for="edit-imageUrl" class="block text-sm font-medium text-gray-700 mb-2">URL de la
+                        Imagen</label>
+                    <input type="url" name="imageUrl" id="edit-imageUrl" placeholder="https://ejemplo.com/imagen.jpg"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeEditModal()"
+                        class="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition duration-200">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                        class="px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition duration-200 flex items-center">
+                        <i class="fas fa-save mr-2"></i>
+                        Actualizar Post
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Funciones para manejar modales
+        function openCreateModal() {
+            document.getElementById('createModal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeCreateModal() {
+            document.getElementById('createModal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+            // Limpiar formulario
+            document.getElementById('create-title').value = '';
+            document.getElementById('create-content').value = '';
+            document.getElementById('create-author').value = '';
+            document.getElementById('create-hashtags').value = '';
+            document.getElementById('create-imageUrl').value = '';
+        }
+
+        function openEditModal(postId) {
+            const button = document.querySelector(`[data-post-id="${postId}"]`);
+            const title = button.getAttribute('data-title');
+            const content = button.getAttribute('data-content');
+            const hashtags = button.getAttribute('data-hashtags');
+            const imageUrl = button.getAttribute('data-image-url');
+            const userId = button.getAttribute('data-user-id');
+
+            // Llenar el formulario
+            document.getElementById('edit-title').value = title;
+            document.getElementById('edit-content').value = content;
+            document.getElementById('edit-hashtags').value = hashtags;
+            document.getElementById('edit-imageUrl').value = imageUrl;
+            document.getElementById('edit-author').value = userId;
+
+            // Configurar la acción del formulario
+            document.getElementById('editForm').action = `/posts/${postId}?_method=PUT`;
+
+            // Mostrar modal
+            document.getElementById('editModal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('createModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeCreateModal();
+            }
+        });
+
+        document.getElementById('editModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeEditModal();
+            }
+        });
+
+        // Cerrar modal con tecla Escape
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeCreateModal();
+                closeEditModal();
+            }
+        });
+    </script>
+</body>
+
+</html>
